@@ -443,7 +443,7 @@ private:
         info.name = "Ju-08";
         info.vendor = "Stephane Schmitz";
         info.uniqueId = MPC_FOURCC('S', 'k', 'W', 'p');     // must equal "uid" in plugin.json
-        info.version = 1100;
+        info.version = 1110;
         info.isInstrument = true;
         info.numInputs = 0;
         info.numOutputs = 2;
@@ -599,12 +599,19 @@ private:
 
     // The CC map of the original (README of jupiter8_esp32): sound controls follow the part's channel.
     // Master volume (CC 7) and the effect tempo (CC 109) are left to the MPC.
+    // A CC moves a parameter and tells the host, so the MPC's screen follows.
+    void moveParam(int i, float plain)
+    {
+        set(i, plain);
+        notifyHostParameterChanged(i);
+    }
+
     void controlChange(uint8_t ch, int cc, int val)
     {
         const int mask = engine_.partMask(ch);
         if (!mask) return;
-        if (cc == 91 || cc == 94) { if (mask & 1) set((cc == 91 ? idxRev_ + j8::RV_SEND : idxDly_ + j8::DL_SEND), (float)val); return; }
-        if (cc == 93) { if (mask & 1) set(idxMfxOn_, val >= 64 ? 1.0f : 0.0f); return; }
+        if (cc == 91 || cc == 94) { if (mask & 1) moveParam((cc == 91 ? idxRev_ + j8::RV_SEND : idxDly_ + j8::DL_SEND), (float)val); return; }
+        if (cc == 93) { if (mask & 1) moveParam(idxMfxOn_, val >= 64 ? 1.0f : 0.0f); return; }
         if (cc == 7 || cc == 109) return;
         const int id = j8::ccToParam((uint8_t)cc);
         if (id < 0) return;
@@ -612,7 +619,7 @@ private:
         if (id < P_COUNT)
         {
             const float v = steps ? (float)mpc::clamp(val * steps / 128, 0, steps - 1) : (float)(val * 255 / 127);
-            for (int l = 0; l < 2; ++l) if (mask & (1 << l)) set(idxPatch_[l] + id, v);
+            for (int l = 0; l < 2; ++l) if (mask & (1 << l)) moveParam(idxPatch_[l] + id, v);
             return;
         }
         const int g = id - P_COUNT;
@@ -620,7 +627,7 @@ private:
         {
             if (kGlobals[i].g != g) continue;
             const int max = kGlobals[i].choices.empty() ? kGlobals[i].max : (int)kGlobals[i].choices.size() - 1;
-            set(idxGlobal_ + i, steps ? (float)mpc::clamp(val * steps / 128, 0, steps - 1) : (float)(val * max / 127));
+            moveParam(idxGlobal_ + i, steps ? (float)mpc::clamp(val * steps / 128, 0, steps - 1) : (float)(val * max / 127));
             return;
         }
     }

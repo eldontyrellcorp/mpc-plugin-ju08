@@ -200,9 +200,51 @@ To change a performance:
 ## MIDI
 
 Notes (no velocity, as on the original), pitch bend, mod wheel (CC 1), sustain pedal (CC 64), all notes
-off, program change (0-63: patches 11-88; 64-127: performances P01-P64), and the CC map of the original for the sound controls (CC 74 cutoff, 71
-resonance, 73/75/79/72 ENV-2, ...; see the README of jupiter8_esp32). CC 7 and the effect tempo are left
-to the MPC. A CC moves the parameter, but the MPC's screen may not show it until the page is redrawn.
+off (CC 120 / 123), and program change (0-63: patches 11-88; 64-127: performances P01-P64).
+
+**CC map.** The sound controls follow the CC map of the original (the README of jupiter8_esp32), which uses the standard
+numbers where the MIDI specification has one (5 portamento time, 71 resonance, 74 cutoff, 73/75/79/72 ENV-2 attack, decay,
+sustain, release, 91 reverb send, 93 multi-FX, 94 delay send). A CC moves the control on screen and in the sound, and the MPC's
+parameter display follows. A switch takes its position from an equal part of 0 to 127. The sound controls follow the part's
+MIDI channel: a CC on a channel moves the part (or both parts) that listens to it; the global controls answer on any channel
+that a part listens to. CC 7 (volume) and CC 109 (the effect tempo) are left to the MPC.
+
+| CC | Control | | CC | Control |
+|---|---|---|---|---|
+| 5 | Portamento Time | | 54 | Balance Upper |
+| 20 | LFO Rate | | 55 | Balance Lower |
+| 21 | LFO Delay | | 56 | Master Tune |
+| 22 | LFO Waveform | | 57 | Key Mode |
+| 23 | VCO LFO Mod | | 58 | Panel Mode |
+| 24 | VCO ENV-1 Mod | | 59 | Split Point |
+| 25 | VCO Mod Dest | | 60 | Hold Upper |
+| 26 | Pulse Width Mod | | 61 | Hold Lower |
+| 27 | Pulse Width Mode | | 62 | Arpeggio |
+| 28 | Cross Mod | | 63 | Arp Mode |
+| 29 | VCO-1 Range | | 65 | Portamento Mode |
+| 30 | VCO-1 Waveform | | 71 | VCF Resonance |
+| 31 | VCO-2 Sync | | 72 | ENV-2 Release |
+| 33 | VCO-2 Range | | 73 | ENV-2 Attack |
+| 34 | VCO-2 Range Mode | | 74 | VCF Cutoff |
+| 35 | VCO-2 Fine Tune | | 75 | ENV-2 Decay |
+| 36 | VCO-2 Waveform | | 79 | ENV-2 Sustain |
+| 37 | Source Mix V1-V2 | | 85 | Arp Range Oct |
+| 38 | HPF Cutoff | | 86 | Arp Rate |
+| 39 | VCF Slope dB/OCT | | 87 | Bend Sens VCO |
+| 40 | VCF Env Mod | | 88 | Bend To VCO-1 |
+| 41 | VCF Env Select | | 89 | Bend To VCO-2 |
+| 42 | VCF LFO Mod | | 90 | Bend Sens VCF |
+| 43 | VCF Key Follow | | 91 | Reverb Send (Upper part) |
+| 44 | VCA Level | | 93 | Multi-FX On / Off (Upper part) |
+| 45 | VCA LFO Mod | | 94 | Delay Send (Upper part) |
+| 46 | ENV-1 Attack | | 102 | Bend To VCF |
+| 47 | ENV-1 Decay | | 103 | Mod Rise Time |
+| 48 | ENV-1 Sustain | | 104 | Mod Sens VCO |
+| 49 | ENV-1 Release | | 105 | Mod To VCO |
+| 50 | ENV-1 Key Follow | | 106 | Mod Sens VCF |
+| 51 | ENV-1 Polarity | | 107 | Mod To VCF |
+| 52 | ENV-2 Key Follow | | 108 | Analog Tolerance |
+| 53 | Assign Mode | | | |
 
 ## Build
 
@@ -250,6 +292,14 @@ Known limits:
   firmware does not, the values show again after leaving the page and coming back.
 - Parameter changes are read once per audio block of the MPC, notes at 0.7 ms resolution.
 - The arpeggiator's rate is in Hz as on the original, not tied to the MPC's tempo.
+
+## Changes
+
+**1.1.1**
+- A CC now moves the control on the MPC's screen too (the parameter display follows), not only in the sound.
+- The README lists the CC numbers.
+
+Earlier versions: see the GitHub releases.
 
 ## Licences
 
